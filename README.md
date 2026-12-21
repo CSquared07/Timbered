@@ -1,0 +1,16 @@
+# Timbered
+
+Community woodworking and DIY project discovery. Next.js 14, TypeScript, Supabase (Postgres).
+
+## Status
+Built: Home, Discover (search + filters + sort, from the database), Project pages. Placeholder pages: Workshop, Finder, Marketplace, Community, Create.
+Not built yet: login, workshop inventory, matching, uploads, payments.
+
+## Setup
+1. Copy `.env.local.example` to `.env.local` (values are public keys only).
+2. `npm install` then `npm run dev` (http://localhost:3000).
+3. Database changes live in `supabase/migrations/`. Run them in order in the Supabase SQL Editor.
+
+## Rules
+- Never commit `.env.local`. Never put a service_role or secret key in this repo.
+- Demo projects have `is_demo = true` and are labelled in the UI.
