@@ -5,7 +5,7 @@ import { DIFFICULTY, type Project } from "@/lib/types";
 export default function ProjectCard({ p }: { p: Project }) {
   return (
     <Link href={`/projects/${p.slug}`} className="card">
-      <Art id={p.id} wood={p.primary_wood} title={p.title} />
+      <Art id={p.id} wood={p.primary_wood} title={p.title} cat={p.category} slug={p.slug} />
       <div className="b">
         <h3>{p.title}</h3>
         <div className="meta"><span>~${Math.round(p.est_cost_usd)}</span><span>{DIFFICULTY[p.difficulty]}</span><span>{p.active_hours} h</span></div>

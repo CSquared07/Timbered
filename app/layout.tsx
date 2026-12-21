@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import ToolStrip from "@/components/ToolStrip";
 
 export const metadata: Metadata = {
   title: { default: "Timbered — Discover. Build. Share.", template: "%s | Timbered" },
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main>{children}</main>
-        <footer>Timbered · Discover. Build. Share.</footer>
+        <footer><ToolStrip /><p>Timbered · Discover. Build. Share.</p></footer>
       </body>
     </html>
   );

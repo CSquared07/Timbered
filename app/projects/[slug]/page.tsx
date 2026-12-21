@@ -21,7 +21,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
       <Link href="/discover">← All projects</Link>
       <h1 style={{ fontSize: 40, margin: "10px 0" }}>{p.title}</h1>
       <p className="meta"><span>{p.category}</span><span>{DIFFICULTY[p.difficulty]}</span><span>{p.active_hours} working hours</span><span>~${Math.round(p.est_cost_usd)} estimated</span><span>{p.is_paid ? "Paid plan" : "Free plan"}</span></p>
-      <div style={{ maxWidth: 560, margin: "16px 0" }}><Art id={p.id} wood={p.primary_wood} title={p.title} /></div>
+      <div style={{ maxWidth: 560, margin: "16px 0" }}><Art id={p.id} wood={p.primary_wood} title={p.title} cat={p.category} slug={p.slug} /></div>
       <p>{p.description}</p>
       {p.is_demo && <p className="note">Demonstration project. Building instructions are unverified and prices are illustrative estimates, not current store prices.</p>}
       <div className="grid2">
