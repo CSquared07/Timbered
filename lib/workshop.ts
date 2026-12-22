@@ -1,6 +1,20 @@
 import type { ProjectDetail } from "./types";
 
-export const SPECIES = ["cedar", "pine", "oak", "walnut", "maple", "poplar", "birch", "reclaimed", "scrap", "other"];
+// Suggestions only. People can type any species they like.
+export const SPECIES = ["cedar", "pine", "oak", "walnut", "maple", "poplar", "birch", "cherry", "ash", "hickory", "mahogany", "cypress", "redwood", "spruce", "fir", "hemlock", "beech", "elm", "basswood", "aspen", "teak", "reclaimed", "scrap"];
+
+// Lowercase, trim and collapse spaces. Returns null if it isn't a plausible wood name (letters, spaces, hyphens, apostrophes).
+export function normSpecies(raw: string): string | null {
+  const s = raw.trim().toLowerCase().replace(/\s+/g, " ");
+  return /^[a-z][a-z '\-]{1,39}$/.test(s) ? s : null;
+}
+
+// "white oak" and "western red cedar" satisfy a project that asks for "oak" or "cedar" (whole words only).
+export function speciesMatches(have: string, need: string): boolean {
+  const h = have.toLowerCase().trim(), n = need.toLowerCase().trim();
+  if (h === n) return true;
+  return h.split(/[^a-z]+/).filter(Boolean).includes(n);
+}
 export const MATERIAL_TYPES = ["lumber", "log", "slab", "plywood", "reclaimed", "scrap"];
 export const STANDARD_TOOLS = ["Circular saw", "Miter saw", "Table saw", "Jigsaw", "Bandsaw", "Router", "Drill", "Impact driver", "Sander", "Chisels", "Hand saw", "Clamps", "Carving knife", "Tape measure"];
 
@@ -25,7 +39,7 @@ const tol = (need: number) => Math.min(CLOSE_FIT_IN, 0.4 * need);
 const n1 = (x: number) => String(Math.round(x * 10) / 10);
 
 export type Match = {
-  score: number; woodExact: number; woodClose: number; woodTotal: number; woodMissing: string[]; closeNotes: string[]; supplies: string[];
+  score: number; mf: number; tf: number; woodExact: number; woodClose: number; woodTotal: number; woodMissing: string[]; closeNotes: string[]; supplies: string[];
   toolsHave: number; toolsTotal: number; missingTools: string[]; requiredMissing: string[]; extraCost: number;
 };
 
@@ -46,7 +60,7 @@ export function matchProject(p: ProjectDetail, items: WorkshopItem[], tools: str
     woodTotal++;
     const anyWood = m.species === "any" || m.species === "scrap";
     const minL = Number(m.min_length_in), minW = Number(m.min_width_in);
-    const sameSpecies = items.filter((i) => anyWood || i.species === m.species);
+    const sameSpecies = items.filter((i) => anyWood || speciesMatches(i.species, m.species!));
     const exact = sameSpecies.filter((i) => Number(i.length_in) >= minL && Number(i.width_in) >= minW);
     const close = sameSpecies.filter((i) => !exact.includes(i) && Number(i.length_in) >= minL - tol(minL) && Number(i.width_in) >= minW - tol(minW));
     const qty = (list: WorkshopItem[]) => list.reduce((a, i) => a + (left.get(i.id) ?? 0), 0);
@@ -66,7 +80,7 @@ export function matchProject(p: ProjectDetail, items: WorkshopItem[], tools: str
   const mf = woodTotal ? (woodExact + 0.5 * woodClose) / woodTotal : 1;
   const tf = toolsTotal ? toolsHave / toolsTotal : 1;
   return {
-    score: Math.round((100 * (35 * mf + 25 * tf)) / 60),
+    score: Math.round((100 * (35 * mf + 25 * tf)) / 60), mf, tf,
     woodExact, woodClose, woodTotal, woodMissing, closeNotes, supplies, toolsHave, toolsTotal,
     missingTools: missing.map((t) => t.tool_name),
     requiredMissing: missing.filter((t) => t.is_required).map((t) => t.tool_name),

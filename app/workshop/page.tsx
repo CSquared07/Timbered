@@ -40,7 +40,7 @@ export default async function Workshop({ searchParams }: { searchParams: { error
         <div className="panel" id="lumber"><h3>Lumber and materials</h3>
           <form action={addItem} className="form">
             <div className="row2">
-              <label>Species<select name="species" defaultValue="cedar">{SPECIES.map((s) => <option key={s}>{s}</option>)}</select></label>
+              <label>Species<input name="species" list="species-list" maxLength={40} autoComplete="off" placeholder="cedar, black walnut, hickory…" required /><datalist id="species-list">{SPECIES.map((s) => <option key={s} value={s} />)}</datalist></label>
               <label>Type<select name="material_type">{MATERIAL_TYPES.map((s) => <option key={s}>{s}</option>)}</select></label>
             </div>
             <div className="row2">

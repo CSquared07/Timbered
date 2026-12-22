@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { supabaseSession } from "@/lib/supabase/ssr";
-import { MATERIAL_TYPES, SPECIES, STANDARD_TOOLS, parseInches } from "@/lib/workshop";
+import { MATERIAL_TYPES, normSpecies, parseInches } from "@/lib/workshop";
 
 async function me() {
   const supabase = supabaseSession();
@@ -14,7 +14,7 @@ const err = (m: string) => go(`error=${encodeURIComponent(m)}`);
 
 export async function addItem(formData: FormData) {
   const { supabase, user } = await me();
-  const species = String(formData.get("species") ?? "");
+  const species = normSpecies(String(formData.get("species") ?? ""));
   const type = String(formData.get("material_type") ?? "lumber");
   const len = parseInches(String(formData.get("length") ?? ""));
   const wid = parseInches(String(formData.get("width") ?? ""));
@@ -22,7 +22,7 @@ export async function addItem(formData: FormData) {
   const th = thRaw ? parseInches(thRaw) : null;
   const qty = Number(formData.get("quantity") ?? 1);
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 200);
-  if (!SPECIES.includes(species)) err("Choose a wood species.");
+  if (!species) err("Enter a wood species using letters only, like cedar or black walnut.");
   if (!MATERIAL_TYPES.includes(type)) err("Choose a material type.");
   if (len === null || len <= 0 || len > 600) err("Enter the length in inches, like 48 or 36 1/2.");
   if (wid === null || wid <= 0 || wid > 200) err("Enter the width (or diameter) in inches, like 3.5 or 3 1/2.");
