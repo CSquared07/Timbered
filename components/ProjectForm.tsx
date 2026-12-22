@@ -50,12 +50,12 @@ function Inner({ cover, setCover, start, error, projectId, action, species, tool
       <label>Description<textarea name="description" rows={4} maxLength={2000} defaultValue={start.description} placeholder="What it is, who it's for, and what makes it good to build." /></label>
 
       <fieldset><legend>Lumber</legend>
-        <p className="meta">Give the smallest board that works. Anyone with that size or bigger gets a full match, and a board up to 2 inches under counts as a close fit. Leave the species blank row empty if you only have supplies.</p>
+        <p className="meta">Give the smallest board that works. Anyone with that size or bigger gets a full match, and a board up to 2 inches under counts as a close fit. Only add lumber rows you need. Screws, glue and the like go under Supplies.</p>
         {lumber.map((r, i) => (
           <div className="prow lumber" key={r._k}>
             <label>Part<input name="l_name" defaultValue={r.name} maxLength={80} placeholder="Cedar board 1x6" /></label>
             <label>Species<SuggestInput name="l_species" suggestions={species} defaultValue={r.species} maxLength={40} placeholder="cedar" label={`Species, row ${i + 1}`} /></label>
-            <label>Min length (in)<input name="l_len" inputMode="decimal" defaultValue={r.len} placeholder="48 or 36 1/2" /></label>
+            <label>Min length (in)<input name="l_len" inputMode="decimal" defaultValue={r.len} placeholder="48" /></label>
             <label>Min width (in)<input name="l_wid" inputMode="decimal" defaultValue={r.wid} placeholder="5.5" /></label>
             <label>Qty<input name="l_qty" type="number" min="1" max="999" defaultValue={r.qty} /></label>
             <label>Est. price ($)<input name="l_price" inputMode="decimal" defaultValue={r.price} placeholder="12" /></label>
