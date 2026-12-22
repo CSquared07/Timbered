@@ -70,3 +70,14 @@ footer{background:var(--ever);color:#b9c4b4;padding:26px 20px;font-size:14px;tex
 .chk{flex-direction:row!important;align-items:center;gap:6px!important;border:1px solid var(--tan);padding:5px 9px;background:var(--bg)}
 .chk input{width:auto!important}
 .panel table{margin-top:14px}
+
+.why{margin:8px 0 0;padding-left:18px;font-size:14px}.why li{margin:2px 0}
+details{margin-top:8px}summary{cursor:pointer}
+.hero .btn.alt{color:#F6F3EB}
+
+.combo{position:relative}
+.combo-list{position:absolute;left:0;right:0;top:100%;z-index:20;margin:2px 0 0;padding:4px 0;list-style:none;background:var(--card);border:1px solid #c9bda5;box-shadow:0 6px 16px rgba(38,41,37,.18);max-height:260px;overflow:auto}
+.combo-list li{padding:9px 12px;cursor:pointer;font-size:16px}
+.combo-list li:hover,.combo-list li.on{background:var(--tan)}
+.combo-list li.combo-hint{cursor:default;font-size:13px;color:var(--muted);border-top:1px solid var(--tan)}
+.combo-list li.combo-hint:hover{background:transparent}

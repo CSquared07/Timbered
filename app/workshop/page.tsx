@@ -4,6 +4,7 @@ import { supabaseSession } from "@/lib/supabase/ssr";
 import { listProjectsDetailed } from "@/lib/data";
 import { DIFFICULTY } from "@/lib/types";
 import { MATERIAL_TYPES, SPECIES, STANDARD_TOOLS, matchProject, type WorkshopItem } from "@/lib/workshop";
+import SpeciesInput from "@/components/SpeciesInput";
 import { addItem, loadSample, removeItem, saveTools } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +41,7 @@ export default async function Workshop({ searchParams }: { searchParams: { error
         <div className="panel" id="lumber"><h3>Lumber and materials</h3>
           <form action={addItem} className="form">
             <div className="row2">
-              <label>Species<input name="species" list="species-list" maxLength={40} autoComplete="off" placeholder="cedar, black walnut, hickory…" required /><datalist id="species-list">{SPECIES.map((s) => <option key={s} value={s} />)}</datalist></label>
+              <label>Species<SpeciesInput suggestions={SPECIES} /></label>
               <label>Type<select name="material_type">{MATERIAL_TYPES.map((s) => <option key={s}>{s}</option>)}</select></label>
             </div>
             <div className="row2">
