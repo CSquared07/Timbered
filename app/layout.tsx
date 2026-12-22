@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Find woodworking and DIY projects you can build with the lumber and tools you already own.",
 };
 
-const NAV: [string, string][] = [["/", "Home"], ["/discover", "Discover"], ["/coming/workshop", "My Workshop"], ["/coming/finder", "Project Finder"], ["/coming/marketplace", "Marketplace"], ["/coming/community", "Community"], ["/coming/create", "Create"]];
+const NAV: [string, string][] = [["/", "Home"], ["/discover", "Discover"], ["/workshop", "My Workshop"], ["/coming/finder", "Project Finder"], ["/coming/marketplace", "Marketplace"], ["/coming/community", "Community"], ["/coming/create", "Create"]];
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { data: { user } } = await supabaseSession().auth.getUser();

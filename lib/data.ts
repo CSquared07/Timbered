@@ -32,3 +32,9 @@ export async function getProject(slug: string): Promise<ProjectDetail | null> {
   d.project_materials.sort((a, b) => a.sort_order - b.sort_order);
   return d;
 }
+
+export async function listProjectsDetailed(): Promise<ProjectDetail[]> {
+  const { data, error } = await supabase().from("projects").select("*, project_materials(*), project_tools(*)").eq("status", "published");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as ProjectDetail[];
+}

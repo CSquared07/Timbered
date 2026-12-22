@@ -15,7 +15,7 @@ export default async function Account({ searchParams }: { searchParams: { error?
   return (
     <AuthShell title="Your account" intro={`Signed in as ${user.email}`} error={searchParams.error} notice={notice}>
       <form action={saveProfile} className="form">
-        <label>Username<input name="username" defaultValue={p?.username ?? ""} pattern="[a-z0-9_]{3,24}" required /><small>Public. Lowercase letters, numbers and underscores.</small></label>
+        <label>Username<input name="username" defaultValue={p?.username ?? ""} maxLength={30} required /><small>Public. Letters, numbers and underscores only, 3 to 24 characters. Capitals are converted to lowercase.</small></label>
         <label>Display name<input name="display_name" defaultValue={p?.display_name ?? ""} maxLength={60} /></label>
         <label>Experience
           <select name="experience" defaultValue={p?.experience ?? ""}>

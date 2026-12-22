@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 const PAGES: Record<string, [string, string]> = {
-  workshop: ["My Workshop", "Your private inventory of lumber and tools. Needs login, which is the next feature."],
   finder: ["Project Finder", "Ranks projects against your workshop. Arrives right after My Workshop."],
   marketplace: ["Marketplace", "Paid plans and creator payouts arrive in Phase 3 and need Stripe Connect."],
   community: ["Community", "Following, comments and Built It posts arrive in Phase 2."],

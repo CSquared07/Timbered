@@ -60,3 +60,13 @@ footer{background:var(--ever);color:#b9c4b4;padding:26px 20px;font-size:14px;tex
 .msg.ok{border-color:#3a7a56;background:rgba(58,122,86,.1)}
 .inl{display:inline}
 .inl button{background:none;border:0;color:#d9d6c9;padding:8px 12px;cursor:pointer;white-space:nowrap}.inl button:hover{color:#fff}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .row2 label{min-width:0}
+.res{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--tan)}
+.score{font:700 30px 'Fraunces',serif;color:var(--forest)}
+@media(prefers-color-scheme:dark){.score{color:var(--sage)}}
+.toolgrid{display:flex;flex-wrap:wrap;gap:8px}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;border:1px solid var(--tan);padding:5px 9px;background:var(--bg)}
+.chk input{width:auto!important}
+.panel table{margin-top:14px}

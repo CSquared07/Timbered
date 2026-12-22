@@ -13,7 +13,9 @@ export async function saveProfile(formData: FormData) {
   const bio = String(formData.get("bio") ?? "").trim().slice(0, 500);
   const exp = String(formData.get("experience") ?? "");
   const fail = (m: string) => redirect(`/account?error=${encodeURIComponent(m)}`);
-  if (!/^[a-z0-9_]{3,24}$/.test(username)) fail("Usernames are 3 to 24 characters: lowercase letters, numbers and underscores.");
+  const bad = [...new Set(username.match(/[^a-z0-9_]/g) ?? [])];
+  if (bad.length) fail(`Usernames can't contain ${bad.map((c) => (c === " " ? "spaces" : `"${c}"`)).join(", ")}. Use lowercase letters, numbers and underscores. Capital letters are fine; we convert them.`);
+  if (username.length < 3 || username.length > 24) fail("Usernames are 3 to 24 characters long.");
   const { error } = await supabase.from("profiles").update({
     username, display_name: display || null, bio: bio || null, experience: EXPERIENCE.includes(exp) ? exp : null,
   }).eq("id", user.id);
