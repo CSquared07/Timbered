@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
-import ToolStrip from "@/components/ToolStrip";
+import { supabaseSession } from "@/lib/supabase/ssr";
+import { logOut } from "@/app/auth/actions";
 
 export const metadata: Metadata = {
   title: { default: "Timbered — Discover. Build. Share.", template: "%s | Timbered" },
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
 
 const NAV: [string, string][] = [["/", "Home"], ["/discover", "Discover"], ["/coming/workshop", "My Workshop"], ["/coming/finder", "Project Finder"], ["/coming/marketplace", "Marketplace"], ["/coming/community", "Community"], ["/coming/create", "Create"]];
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { data: { user } } = await supabaseSession().auth.getUser();
   return (
     <html lang="en">
       <head>
@@ -22,7 +24,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header>
           <div className="bar">
             <Link href="/" className="logo">Timbered</Link>
-            <nav aria-label="Main">{NAV.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}</nav>
+            <nav aria-label="Main">
+              {NAV.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}
+              {user ? (<><Link href="/account">Account</Link><form action={logOut} className="inl"><button>Log out</button></form></>)
+                : (<><Link href="/login">Log in</Link><Link href="/signup">Sign up</Link></>)}
+            </nav>
             <form className="usearch" action="/discover" role="search">
               <input name="q" placeholder="Search projects" aria-label="Search projects" />
               <button>Go</button>
@@ -30,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main>{children}</main>
-        <footer><ToolStrip /><p>Timbered · Discover. Build. Share.</p></footer>
+        <footer>Timbered · Discover. Build. Share.</footer>
       </body>
     </html>
   );

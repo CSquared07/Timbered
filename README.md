@@ -4,7 +4,8 @@ Community woodworking and DIY project discovery. Next.js 14, TypeScript, Supabas
 
 ## Status
 Built: Home, Discover (search + filters + sort, from the database), Project pages. Placeholder pages: Workshop, Finder, Marketplace, Community, Create.
-Not built yet: login, workshop inventory, matching, uploads, payments.
+Login: email + password signup, login, logout, password reset, and an account page (username, display name, experience, bio). Uses Supabase Auth with cookie sessions (`@supabase/ssr`).
+Not built yet: workshop inventory, matching, uploads, payments.
 
 ## Setup
 1. Copy `.env.local.example` to `.env.local` (values are public keys only).
