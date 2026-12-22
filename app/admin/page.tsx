@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { supabaseSession } from "@/lib/supabase/ssr";
+import AdminCover from "@/components/AdminCover";
 import { approveItem, mergeItem, rejectItem, setProjectStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -15,10 +16,11 @@ export default async function Admin({ searchParams }: { searchParams: { done?: s
   const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   if (me?.role !== "admin") notFound();
 
-  const [{ data: pend }, { data: approved }, { data: projs }] = await Promise.all([
+  const [{ data: pend }, { data: approved }, { data: projs }, { data: demos }] = await Promise.all([
     supabase.from("catalog_items").select("id,kind,name,profiles!created_by(username)").eq("status", "pending").order("created_at"),
     supabase.from("catalog_items").select("id,kind,name").eq("status", "approved").order("name"),
     supabase.from("projects").select("id,slug,title,status,profiles!author_id(username)").eq("is_demo", false).order("updated_at", { ascending: false }).limit(50),
+    supabase.from("projects").select("id,title,cover_path").eq("is_demo", true).order("id"),
   ]);
   const pending = (pend ?? []) as unknown as Pending[];
   const ok = (approved ?? []) as { id: number; kind: string; name: string }[];
@@ -67,6 +69,10 @@ export default async function Admin({ searchParams }: { searchParams: { done?: s
             );
           })}</tbody></table>
       )}
+
+      <h3 style={{ margin: "36px 0 6px" }}>Sample project photos</h3>
+      <p className="sub">Add a real photo to each sample project. Only use photos you own or made. If a photo is computer-generated, say so on the project page.</p>
+      <div className="admin-covers">{(demos ?? []).map((d) => <AdminCover key={d.id} id={d.id} title={d.title} initial={d.cover_path ?? ""} />)}</div>
     </section></div>
   );
 }

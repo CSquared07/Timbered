@@ -36,7 +36,7 @@ export default async function EditProject({ params, searchParams }: { params: { 
     <div className="wrap"><section className="sec">
       <h2>Edit project</h2>
       <p className="sub">{p.status === "published" ? <>Published. <Link href={`/projects/${p.slug}`}>View it</Link>. Saving a draft would hide it again.</> : "Draft. Only you can see it."}</p>
-      <ProjectForm initial={initial} projectId={id} species={SPECIES} tools={catalog.tools.map((t) => t.name)} supplies={catalog.supplies.map((t) => t.name)} notice={searchParams.saved ? "Draft saved." : undefined} />
+      <ProjectForm initial={initial} initialCover={p.cover_path ?? ""} projectId={id} species={SPECIES} tools={catalog.tools.map((t) => t.name)} supplies={catalog.supplies.map((t) => t.name)} notice={searchParams.saved ? "Draft saved." : undefined} />
       <form action={deleteProject} className="form" style={{ marginTop: 40, borderTop: "1px solid var(--tan)", paddingTop: 20 }}>
         <input type="hidden" name="id" value={id} />
         <label className="chk" style={{ alignSelf: "flex-start" }}><input type="checkbox" name="confirm" value="yes" required />Delete this project permanently</label>

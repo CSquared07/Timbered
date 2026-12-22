@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Art from "./Art";
+import { coverUrl } from "@/lib/photos";
 import { DIFFICULTY, type Project } from "@/lib/types";
 
 export default function ProjectCard({ p }: { p: Project }) {
   return (
     <Link href={`/projects/${p.slug}`} className="card">
-      <Art id={p.id} wood={p.primary_wood} title={p.title} />
+      {p.cover_path ? <img className="cover" src={coverUrl(p.cover_path)} alt={p.title} loading="lazy" /> : <Art id={p.id} wood={p.primary_wood} title={p.title} />}
       <div className="b">
         <h3>{p.title}</h3>
         <div className="meta">{p.profiles?.username && <span>by {p.profiles.username}</span>}<span>~${Math.round(p.est_cost_usd)}</span><span>{DIFFICULTY[p.difficulty]}</span><span>{p.active_hours} h</span></div>

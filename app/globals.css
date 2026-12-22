@@ -93,3 +93,17 @@ legend{font-family:'Fraunces',Georgia,serif;font-size:18px;padding:0 6px}
 @media(max-width:760px){.prow.lumber,.prow.supply,.prow.tool{grid-template-columns:1fr 1fr}.prow .rm{justify-self:start}}
 
 .steps{padding-left:22px}.steps li{margin:8px 0;max-width:70ch}
+
+/* photos */
+.cover{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--tan)}
+.cover.big{aspect-ratio:16/10;border:1px solid var(--tan)}
+.card{transition:transform .15s ease,box-shadow .15s ease;overflow:hidden}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(38,41,37,.16)}
+.card .cover{transition:transform .35s ease}.card:hover .cover{transform:scale(1.03)}
+.cover-picker{max-width:420px}
+.cover-prev{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--tan)}
+.cover-empty{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:var(--tan);color:var(--walnut);border:1px dashed var(--walnut)}
+.admin-covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.admin-cover{background:var(--card);border:1px solid var(--tan);padding:12px;display:flex;flex-direction:column;gap:8px}
+.admin-cover .cover-picker .meta{display:none}
+@media (prefers-reduced-motion:reduce){.card,.card .cover{transition:none}.card:hover,.card:hover .cover{transform:none}}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { supabaseSession } from "@/lib/supabase/ssr";
 import { readRaw, slugify, validateProject, type RawProject } from "@/lib/projectForm";
 import { resolveNames } from "@/lib/catalogServer";
+import { COVER_PATH_RE } from "@/lib/photos";
 
 export type FormState = { error?: string; values?: RawProject; nonce?: number };
 
@@ -23,6 +24,10 @@ export async function saveProject(_prev: FormState, formData: FormData): Promise
   const v = validateProject(raw, publish);
   if (!v.ok) return fail(v.error);
   const d = v.data;
+
+  if (formData.get("cover_busy")) return fail("Your photo is still uploading. Wait a moment, then save again.");
+  const cover = String(formData.get("cover_path") ?? "");
+  if (cover && !(COVER_PATH_RE.test(cover) && cover.startsWith(user.id + "/"))) return fail("That photo isn't valid. Choose it again.");
 
   const toolNames = await resolveNames(supabase, user.id, "tool", d.tools.map((t) => t.name));
   if ("error" in toolNames) return fail(toolNames.error);
@@ -49,6 +54,13 @@ export async function saveProject(_prev: FormState, formData: FormData): Promise
   }
   if (pid === null) return fail("We couldn't save your project. Try again.");
 
+  // attach (or remove) the cover photo, and tidy up the file it replaces
+  const { data: before } = await supabase.from("projects").select("cover_path").eq("id", pid).maybeSingle();
+  if ((before?.cover_path ?? "") !== cover) {
+    await supabase.from("projects").update({ cover_path: cover || null }).eq("id", pid);
+    if (before?.cover_path) await supabase.storage.from("covers").remove([before.cover_path]);
+  }
+
   if (publish) {
     const { data: row } = await supabase.from("projects").select("slug").eq("id", pid).maybeSingle();
     redirect(`/projects/${row?.slug ?? slug}`);
@@ -61,6 +73,10 @@ export async function deleteProject(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/create");
   const id = Number(formData.get("id"));
-  if (Number.isInteger(id) && formData.get("confirm") === "yes") await supabase.from("projects").delete().eq("id", id).eq("author_id", user.id);
+  if (Number.isInteger(id) && formData.get("confirm") === "yes") {
+    const { data: row } = await supabase.from("projects").select("cover_path").eq("id", id).eq("author_id", user.id).maybeSingle();
+    await supabase.from("projects").delete().eq("id", id).eq("author_id", user.id);
+    if (row?.cover_path) await supabase.storage.from("covers").remove([row.cover_path]);
+  }
   redirect("/create?deleted=1");
 }

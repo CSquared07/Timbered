@@ -43,3 +43,14 @@ export async function setProjectStatus(f: FormData) {
   if (i !== null) await supabase.from("projects").update({ status }).eq("id", i);
   done(status === "removed" ? "Project removed." : "Project restored as a draft.");
 }
+
+export async function setProjectCover(f: FormData) {
+  const supabase = await admin(); const i = id(f);
+  const path = String(f.get("cover_path") ?? "");
+  if (f.get("cover_busy")) done("Photo is still uploading. Try again in a moment.");
+  if (i === null || (path && !/^[0-9a-f-]{36}\/[0-9a-f]{24}\.jpg$/.test(path))) done("That photo isn't valid.");
+  const { data: before } = await supabase.from("projects").select("cover_path").eq("id", i!).maybeSingle();
+  await supabase.from("projects").update({ cover_path: path || null }).eq("id", i!);
+  if (before?.cover_path && before.cover_path !== path) await supabase.storage.from("covers").remove([before.cover_path]);
+  done(path ? "Photo saved." : "Photo removed.");
+}

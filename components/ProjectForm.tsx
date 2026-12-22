@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useFormState } from "react-dom";
 import SuggestInput from "./SuggestInput";
+import CoverPicker from "./CoverPicker";
 import { CATEGORIES } from "@/lib/types";
 import { LIMITS, type RawProject } from "@/lib/projectForm";
 import { saveProject, type FormState } from "@/app/create/actions";
@@ -10,17 +11,19 @@ let n = 0;
 const key = () => ++n;
 const withKeys = <T,>(rows: T[]) => rows.map((r) => ({ ...r, _k: key() }));
 
-export default function ProjectForm({ initial, projectId, species, tools, supplies, notice }: {
-  initial: RawProject; projectId?: number; species: string[]; tools: string[]; supplies: string[]; notice?: string;
+export default function ProjectForm({ initial, projectId, species, tools, supplies, notice, initialCover = "" }: {
+  initial: RawProject; projectId?: number; initialCover?: string; species: string[]; tools: string[]; supplies: string[]; notice?: string;
 }) {
   const [state, action] = useFormState<FormState, FormData>(saveProject, {});
   // after a failed save the server sends back what was typed, so nothing is lost
   const start = state.values ?? initial;
-  return <Inner key={state.nonce ?? 0} start={start} error={state.error} projectId={projectId} action={action} species={species} tools={tools} supplies={supplies} notice={notice} />;
+  // the photo is kept here, outside the part that resets after an error, so it is never lost
+  const [cover, setCover] = useState(initialCover);
+  return <Inner key={state.nonce ?? 0} cover={cover} setCover={setCover} start={start} error={state.error} projectId={projectId} action={action} species={species} tools={tools} supplies={supplies} notice={notice} />;
 }
 
-function Inner({ start, error, projectId, action, species, tools, supplies, notice }: {
-  start: RawProject; error?: string; projectId?: number; action: (f: FormData) => void; species: string[]; tools: string[]; supplies: string[]; notice?: string;
+function Inner({ cover, setCover, start, error, projectId, action, species, tools, supplies, notice }: {
+  cover: string; setCover: (v: string) => void; start: RawProject; error?: string; projectId?: number; action: (f: FormData) => void; species: string[]; tools: string[]; supplies: string[]; notice?: string;
 }) {
   const [lumber, setLumber] = useState(() => withKeys(start.lumber));
   const [sup, setSup] = useState(() => withKeys(start.supplies));
@@ -32,6 +35,8 @@ function Inner({ start, error, projectId, action, species, tools, supplies, noti
       {projectId !== undefined && <input type="hidden" name="id" value={projectId} />}
       {error && <p className="msg err" role="alert">{error}</p>}
       {notice && <p className="msg ok" role="status">{notice}</p>}
+
+      <fieldset><legend>Cover photo</legend><CoverPicker value={cover} onChange={setCover} /></fieldset>
 
       <label>Title<input name="title" defaultValue={start.title} maxLength={120} required placeholder="Cedar log coat rack" /></label>
       <div className="row2">
