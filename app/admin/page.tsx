@@ -16,9 +16,9 @@ export default async function Admin({ searchParams }: { searchParams: { done?: s
   if (me?.role !== "admin") notFound();
 
   const [{ data: pend }, { data: approved }, { data: projs }] = await Promise.all([
-    supabase.from("catalog_items").select("id,kind,name,profiles(username)").eq("status", "pending").order("created_at"),
+    supabase.from("catalog_items").select("id,kind,name,profiles!created_by(username)").eq("status", "pending").order("created_at"),
     supabase.from("catalog_items").select("id,kind,name").eq("status", "approved").order("name"),
-    supabase.from("projects").select("id,slug,title,status,profiles(username)").eq("is_demo", false).order("updated_at", { ascending: false }).limit(50),
+    supabase.from("projects").select("id,slug,title,status,profiles!author_id(username)").eq("is_demo", false).order("updated_at", { ascending: false }).limit(50),
   ]);
   const pending = (pend ?? []) as unknown as Pending[];
   const ok = (approved ?? []) as { id: number; kind: string; name: string }[];
