@@ -3,7 +3,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED = ["/account", "/workshop"];
+const PROTECTED = ["/account", "/workshop", "/create", "/admin"];
 
 // Keeps the login session fresh on every request and sends signed-out visitors away from private pages.
 export async function updateSession(request: NextRequest) {

@@ -2,10 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 const PAGES: Record<string, [string, string]> = {
-  finder: ["Project Finder", "Ranks projects against your workshop. Arrives right after My Workshop."],
   marketplace: ["Marketplace", "Paid plans and creator payouts arrive in Phase 3 and need Stripe Connect."],
   community: ["Community", "Following, comments and Built It posts arrive in Phase 2."],
-  create: ["Create", "The guided project uploader arrives after login."],
 };
 
 export default function Coming({ params }: { params: { slug: string } }) {

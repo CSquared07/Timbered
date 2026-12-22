@@ -4,7 +4,7 @@ import type { Project, ProjectDetail } from "./types";
 export type Filters = { q?: string; cat?: string; diff?: string; maxcost?: string; maxhours?: string; plan?: string; sort?: string };
 
 export async function listProjects(f: Filters = {}, limit = 60): Promise<Project[]> {
-  let q = supabase().from("projects").select("*").eq("status", "published");
+  let q = supabase().from("projects").select("*, profiles(username)").eq("status", "published");
   const text = (f.q ?? "").replace(/[,()%*]/g, " ").trim();
   if (text) q = q.or(`title.ilike.%${text}%,description.ilike.%${text}%,primary_wood.ilike.%${text}%,category.ilike.%${text}%`);
   if (f.cat) q = q.eq("category", f.cat);
@@ -24,7 +24,7 @@ export async function listProjects(f: Filters = {}, limit = 60): Promise<Project
 
 export async function getProject(slug: string): Promise<ProjectDetail | null> {
   const { data, error } = await supabase()
-    .from("projects").select("*, project_materials(*), project_tools(*)")
+    .from("projects").select("*, project_materials(*), project_tools(*), profiles(username)")
     .eq("slug", slug).eq("status", "published").maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) return null;

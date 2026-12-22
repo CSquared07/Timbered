@@ -81,3 +81,15 @@ details{margin-top:8px}summary{cursor:pointer}
 .combo-list li:hover,.combo-list li.on{background:var(--tan)}
 .combo-list li.combo-hint{cursor:default;font-size:13px;color:var(--muted);border-top:1px solid var(--tan)}
 .combo-list li.combo-hint:hover{background:transparent}
+
+fieldset{border:1px solid var(--tan);padding:14px;margin:0;background:var(--card)}
+legend{font-family:'Fraunces',Georgia,serif;font-size:18px;padding:0 6px}
+.pform{max-width:760px}
+.prow{display:grid;gap:10px;align-items:end;margin:10px 0;padding:10px 0;border-top:1px solid var(--tan)}
+.prow.lumber{grid-template-columns:2fr 1.4fr 1fr 1fr .7fr 1fr auto}
+.prow.supply{grid-template-columns:3fr .7fr 1fr auto}
+.prow.tool{grid-template-columns:3fr 1.2fr auto}
+.prow label{min-width:0}
+@media(max-width:760px){.prow.lumber,.prow.supply,.prow.tool{grid-template-columns:1fr 1fr}.prow .rm{justify-self:start}}
+
+.steps{padding-left:22px}.steps li{margin:8px 0;max-width:70ch}

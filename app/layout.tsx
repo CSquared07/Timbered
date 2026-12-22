@@ -9,10 +9,12 @@ export const metadata: Metadata = {
   description: "Find woodworking and DIY projects you can build with the lumber and tools you already own.",
 };
 
-const NAV: [string, string][] = [["/", "Home"], ["/discover", "Discover"], ["/workshop", "My Workshop"], ["/coming/finder", "Project Finder"], ["/coming/marketplace", "Marketplace"], ["/coming/community", "Community"], ["/coming/create", "Create"]];
+const NAV: [string, string][] = [["/", "Home"], ["/discover", "Discover"], ["/workshop", "My Workshop"], ["/finder", "Project Finder"], ["/coming/marketplace", "Marketplace"], ["/coming/community", "Community"], ["/create", "Create"]];
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { data: { user } } = await supabaseSession().auth.getUser();
+  const supabase = supabaseSession();
+  const { data: { user } } = await supabase.auth.getUser();
+  const isAdmin = user ? (await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()).data?.role === "admin" : false;
   return (
     <html lang="en">
       <head>
@@ -26,7 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="logo">Timbered</Link>
             <nav aria-label="Main">
               {NAV.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}
-              {user ? (<><Link href="/account">Account</Link><form action={logOut} className="inl"><button>Log out</button></form></>)
+              {user ? (<>{isAdmin && <Link href="/admin">Admin</Link>}<Link href="/account">Account</Link><form action={logOut} className="inl"><button>Log out</button></form></>)
                 : (<><Link href="/login">Log in</Link><Link href="/signup">Sign up</Link></>)}
             </nav>
             <form className="usearch" action="/discover" role="search">

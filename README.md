@@ -3,7 +3,7 @@
 Community woodworking and DIY project discovery. Next.js 14, TypeScript, Supabase (Postgres).
 
 ## Status
-Built: Home, Discover (search + filters + sort, from the database), Project pages. Placeholder pages: Workshop, Finder, Marketplace, Community, Create.
+Built: Home, Discover (search + filters + sort, from the database), Project pages. Also built: accounts, My Workshop (tools, supplies, lumber), Project Finder, project upload form (Create), shared tool/supply catalog, and an admin review page. Placeholder pages: Marketplace, Community.
 Login: email + password signup, login, logout, password reset, and an account page (username, display name, experience, bio). Uses Supabase Auth with cookie sessions (`@supabase/ssr`).
 Not built yet: workshop inventory, matching, uploads, payments.
 

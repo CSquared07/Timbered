@@ -39,24 +39,29 @@ const tol = (need: number) => Math.min(CLOSE_FIT_IN, 0.4 * need);
 const n1 = (x: number) => String(Math.round(x * 10) / 10);
 
 export type Match = {
-  score: number; mf: number; tf: number; woodExact: number; woodClose: number; woodTotal: number; woodMissing: string[]; closeNotes: string[]; supplies: string[];
+  score: number; mf: number; tf: number; woodExact: number; woodClose: number; woodTotal: number; woodMissing: string[]; closeNotes: string[]; supplies: string[]; suppliesOwned: string[];
   toolsHave: number; toolsTotal: number; missingTools: string[]; requiredMissing: string[]; extraCost: number;
 };
 
 // Deterministic matching: no AI, no guessing. Wood must be the right species. A board at least as big as asked is a full match
 // (it can be cut down). A board slightly too small is a "close fit" worth half credit and is reported with the exact shortfall.
 // The same board is never counted for two different parts. Hardware and finishes are listed as "to buy".
-export function matchProject(p: ProjectDetail, items: WorkshopItem[], tools: string[]): Match {
-  const owned = new Set(tools.map((t) => t.toLowerCase()));
+export function matchProject(p: ProjectDetail, items: WorkshopItem[], tools: string[], supplyNames: string[] = [], canon: (s: string) => string = (s) => s.trim().toLowerCase().replace(/\s+/g, " ")): Match {
+  const owned = new Set(tools.map(canon));
+  const haveSupplies = new Set(supplyNames.map(canon));
   const left = new Map(items.map((i) => [i.id, i.quantity]));
   let woodExact = 0, woodClose = 0, woodTotal = 0, extraCost = 0;
-  const woodMissing: string[] = [], supplies: string[] = [], closeNotes: string[] = [];
+  const woodMissing: string[] = [], supplies: string[] = [], suppliesOwned: string[] = [], closeNotes: string[] = [];
   const take = (list: WorkshopItem[], qty: number) => {
     let need = qty;
     for (const i of list) { const t = Math.min(need, left.get(i.id) ?? 0); left.set(i.id, (left.get(i.id) ?? 0) - t); need -= t; if (!need) break; }
   };
   for (const m of p.project_materials) {
-    if (!m.species) { supplies.push(m.name); extraCost += Number(m.est_price_usd); continue; }
+    if (!m.species) {
+      if (haveSupplies.has(canon(m.name))) suppliesOwned.push(m.name);
+      else { supplies.push(m.name); extraCost += Number(m.est_price_usd); }
+      continue;
+    }
     woodTotal++;
     const anyWood = m.species === "any" || m.species === "scrap";
     const minL = Number(m.min_length_in), minW = Number(m.min_width_in);
@@ -75,13 +80,13 @@ export function matchProject(p: ProjectDetail, items: WorkshopItem[], tools: str
     } else { woodMissing.push(m.name); extraCost += Number(m.est_price_usd); }
   }
   const toolsTotal = p.project_tools.length;
-  const missing = p.project_tools.filter((t) => !owned.has(t.tool_name.toLowerCase()));
+  const missing = p.project_tools.filter((t) => !owned.has(canon(t.tool_name)));
   const toolsHave = toolsTotal - missing.length;
   const mf = woodTotal ? (woodExact + 0.5 * woodClose) / woodTotal : 1;
   const tf = toolsTotal ? toolsHave / toolsTotal : 1;
   return {
     score: Math.round((100 * (35 * mf + 25 * tf)) / 60), mf, tf,
-    woodExact, woodClose, woodTotal, woodMissing, closeNotes, supplies, toolsHave, toolsTotal,
+    woodExact, woodClose, woodTotal, woodMissing, closeNotes, supplies, suppliesOwned, toolsHave, toolsTotal,
     missingTools: missing.map((t) => t.tool_name),
     requiredMissing: missing.filter((t) => t.is_required).map((t) => t.tool_name),
     extraCost: Math.round(extraCost),

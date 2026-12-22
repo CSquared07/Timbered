@@ -20,8 +20,8 @@ export default async function ProjectPage({ params }: { params: { slug: string }
     <div className="wrap"><article className="sec">
       <Link href="/discover">← All projects</Link>
       <h1 style={{ fontSize: 40, margin: "10px 0" }}>{p.title}</h1>
-      <p className="meta"><span>{p.category}</span><span>{DIFFICULTY[p.difficulty]}</span><span>{p.active_hours} working hours</span><span>~${Math.round(p.est_cost_usd)} estimated</span><span>{p.is_paid ? "Paid plan" : "Free plan"}</span></p>
-      <div style={{ maxWidth: 560, margin: "16px 0" }}><Art id={p.id} wood={p.primary_wood} title={p.title} cat={p.category} slug={p.slug} /></div>
+      <p className="meta">{p.profiles?.username && <span>by {p.profiles.username}</span>}<span>{p.category}</span><span>{DIFFICULTY[p.difficulty]}</span><span>{p.active_hours} working hours</span><span>~${Math.round(p.est_cost_usd)} estimated</span><span>{p.is_paid ? "Paid plan" : "Free plan"}</span></p>
+      <div style={{ maxWidth: 560, margin: "16px 0" }}><Art id={p.id} wood={p.primary_wood} title={p.title} /></div>
       <p>{p.description}</p>
       {p.is_demo && <p className="note">Demonstration project. Building instructions are unverified and prices are illustrative estimates, not current store prices.</p>}
       <div className="grid2">
@@ -37,6 +37,12 @@ export default async function ProjectPage({ params }: { params: { slug: string }
           <ul className="cl">{p.project_tools.map((t) => <li key={t.id}>{t.tool_name} <span className="meta" style={{ display: "inline" }}>{t.is_required ? "required" : "optional"}</span></li>)}</ul>
         </div>
       </div>
+      {p.instructions && (
+        <div className="panel" style={{ marginTop: 28 }}><h3>Instructions</h3>
+          <ol className="steps">{p.instructions.split("\n").map((l) => l.replace(/^\s*\d+[.)]\s*/, "").trim()).filter(Boolean).map((l, i) => <li key={i}>{l}</li>)}</ol>
+          {!p.is_demo && <p className="note">Written by the project's creator and not reviewed by Timbered. Use your own judgment and wear eye and ear protection.</p>}
+        </div>
+      )}
     </article></div>
   );
 }
